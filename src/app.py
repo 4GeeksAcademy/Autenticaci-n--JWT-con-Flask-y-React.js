@@ -6,18 +6,25 @@ from flask import Flask, request, jsonify, url_for, send_from_directory
 from flask_migrate import Migrate
 from flask_swagger import swagger
 from api.utils import APIException, generate_sitemap
-from api.models import db
+from api.models import db, User
 from api.routes import api
 from api.admin import setup_admin
 from api.commands import setup_commands
+from flask_jwt_extended import JWTManager     #importado
+from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required, JWTManager
+# from flask_bcrypt import Bcrypt
 
 # from models import Person
 
 ENV = "development" if os.getenv("FLASK_DEBUG") == "1" else "production"
-static_file_dir = os.path.join(os.path.dirname(
-    os.path.realpath(__file__)), '../dist/')
+static_file_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), '../dist/')
 app = Flask(__name__)
 app.url_map.strict_slashes = False
+# bcrypt = Bcrypt(app)
+
+# Setup the Flask-JWT-Extended extension                              
+app.config["JWT_SECRET_KEY"] = "super-secret"  # Change this!
+jwt = JWTManager(app)
 
 # database condiguration
 db_url = os.getenv("DATABASE_URL")
@@ -64,6 +71,33 @@ def serve_any_other_file(path):
     response = send_from_directory(static_file_dir, path)
     response.cache_control.max_age = 0  # avoid cache memory
     return response
+
+# # LOGIN
+# @app.route("/login", methods=["POST"])
+# def login():
+#     email = request.json.get("email", None)
+#     password = request.json.get("password", None)
+#     user = User.query.filter_by(email=email).first()
+#     print(user)
+
+#     if not user or not bcrypt.check_password_hash(user.password, password):
+#         return jsonify({"Mensaje": "Credenciales incorrectas"}), 401
+
+#     access_token = create_access_token(identity=user.id)
+#     return jsonify({
+#         "token": access_token,
+#         "user": user.email
+#     }), 200
+
+
+# #Ruta protegida
+# @app.route("/protected", methods=["GET"])
+# @jwt_required()
+# def protected():
+#     # Access the identity of the current user with get_jwt_identity
+#     current_user = get_jwt_identity()
+#     user = User.query.get(current_user)
+#     return jsonify({"Mensaje": "Usuario autentificado"}), 200
 
 
 # this only runs if `$ python src/main.py` is executed
