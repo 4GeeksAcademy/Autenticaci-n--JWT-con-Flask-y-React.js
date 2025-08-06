@@ -72,34 +72,6 @@ def serve_any_other_file(path):
     response.cache_control.max_age = 0  # avoid cache memory
     return response
 
-# # LOGIN
-# @app.route("/login", methods=["POST"])
-# def login():
-#     email = request.json.get("email", None)
-#     password = request.json.get("password", None)
-#     user = User.query.filter_by(email=email).first()
-#     print(user)
-
-#     if not user or not bcrypt.check_password_hash(user.password, password):
-#         return jsonify({"Mensaje": "Credenciales incorrectas"}), 401
-
-#     access_token = create_access_token(identity=user.id)
-#     return jsonify({
-#         "token": access_token,
-#         "user": user.email
-#     }), 200
-
-
-# #Ruta protegida
-# @app.route("/protected", methods=["GET"])
-# @jwt_required()
-# def protected():
-#     # Access the identity of the current user with get_jwt_identity
-#     current_user = get_jwt_identity()
-#     user = User.query.get(current_user)
-#     return jsonify({"Mensaje": "Usuario autentificado"}), 200
-
-
 # this only runs if `$ python src/main.py` is executed
 if __name__ == '__main__':
     PORT = int(os.environ.get('PORT', 3001))

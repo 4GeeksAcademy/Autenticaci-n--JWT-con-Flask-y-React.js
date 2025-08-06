@@ -7,12 +7,14 @@ from api.utils import generate_sitemap, APIException
 from flask_cors import CORS
 from flask_jwt_extended import create_access_token, get_jwt_identity, jwt_required, JWTManager
 from flask_bcrypt import Bcrypt
+from flask_jwt_extended import create_access_token, jwt_required
 
 api = Blueprint('api', __name__)
 
 # Allow CORS requests to this API
 CORS(api)
 
+#LOGIN
 @api.route("/login", methods=["POST"])
 def login():
     email = request.json.get("email", None)
@@ -23,8 +25,7 @@ def login():
     access_token = create_access_token(identity=email)
     return jsonify(access_token=access_token)
 
-# Protect a route with jwt_required, which will kick out requests
-# without a valid JWT present.
+# Protejo la ruta con jwt_required, que expulsará solicitudes sin un JWT válido presente.
 @api.route("/protected", methods=["GET"])
 @jwt_required()             # hace que necesite un token si no trae un Bearer token rechaza la conexion.
 def protected():
